@@ -34,9 +34,9 @@ public class ResourceService {
     @Transactional
     public ResourceIdResponse uploadResource(byte[] audioData, String contentType) {
         validateContentType(contentType);
+        SongMetadataRequest metadata = mp3MetadataExtractor.extract(audioData);
         Resource saved = resourceRepository.save(Resource.builder().data(audioData).build());
-        SongMetadataRequest metadata = mp3MetadataExtractor.extract(saved.getId(), audioData);
-        songServiceClient.createSongMetadata(metadata);
+        songServiceClient.createSongMetadata(metadata.withId(saved.getId()));
         return new ResourceIdResponse(saved.getId());
     }
 

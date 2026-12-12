@@ -11,4 +11,7 @@ public record SongMetadataRequest(
         String duration,
         String year
 ) {
+    public SongMetadataRequest withId(Long resourceId) {
+        return new SongMetadataRequest(resourceId, name, artist, album, duration, year);
+    }
 }

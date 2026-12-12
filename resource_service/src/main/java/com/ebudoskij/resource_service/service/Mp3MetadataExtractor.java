@@ -22,7 +22,7 @@ public class Mp3MetadataExtractor {
     private final Tika tika = new Tika();
     private final Mp3Parser mp3Parser = new Mp3Parser();
 
-    public SongMetadataRequest extract(Long resourceId, byte[] audioData) {
+    public SongMetadataRequest extract(byte[] audioData) {
         if (audioData == null || audioData.length == 0) {
             throw new InvalidMp3Exception("Invalid MP3 file: audio data is empty");
         }
@@ -36,7 +36,6 @@ public class Mp3MetadataExtractor {
 
         Metadata metadata = parseMetadata(audioData);
         return SongMetadataRequest.builder()
-                .id(resourceId)
                 .name(firstNonNull(metadata.get("dc:title"), metadata.get("title")))
                 .artist(firstNonNull(metadata.get("xmpDM:artist"), metadata.get("dc:creator")))
                 .album(metadata.get("xmpDM:album"))

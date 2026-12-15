@@ -4,6 +4,8 @@ introduction_to_microservices.postman_collection.json
 README.md
 README.Docker.md
 
+.env
+
 .idea/
 .vscode/
 .settings/

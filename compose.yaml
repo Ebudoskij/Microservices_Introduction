@@ -1,38 +1,62 @@
 services:
+  resource-service:
+    build: ./resource_service
+    container_name: resource-service
+    environment:
+      SPRING_DATASOURCE_URL: ${RESOURCE_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${RESOURCE_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${RESOURCE_DB_PASSWORD}
+      SONG_SERVICE_URL: ${SONG_SERVICE_URL}
+    ports:
+      - "8080:8080"
+    depends_on:
+      resource-db:
+        condition: service_healthy
+
+  song-service:
+    build: ./song_service
+    container_name: song-service
+    environment:
+      SPRING_DATASOURCE_URL: ${SONG_DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${SONG_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${SONG_DB_PASSWORD}
+    ports:
+      - "8081:8081"
+    depends_on:
+      song-db:
+        condition: service_healthy
+
+
   resource-db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: resource-db
     environment:
-      POSTGRES_DB: resource_db
-      POSTGRES_USER: resource_user
-      POSTGRES_PASSWORD: resource_password
+      POSTGRES_DB: ${RESOURCE_DB_NAME}
+      POSTGRES_USER: ${RESOURCE_DB_USER}
+      POSTGRES_PASSWORD: ${RESOURCE_DB_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
-      - resource-db-data:/var/lib/postgresql/data
+      - ./init-scripts/resource-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U resource_user -d resource_db"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   song-db:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: song-db
     environment:
-      POSTGRES_DB: song_db
-      POSTGRES_USER: song_user
-      POSTGRES_PASSWORD: song_password
+      POSTGRES_DB: ${SONG_DB_NAME}
+      POSTGRES_USER: ${SONG_DB_USER}
+      POSTGRES_PASSWORD: ${SONG_DB_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
-      - song-db-data:/var/lib/postgresql/data
+      - ./init-scripts/song-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U song_user -d song_db"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
-
-volumes:
-  resource-db-data:
-  song-db-data:

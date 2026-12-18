@@ -3,6 +3,7 @@ mp3/
 introduction_to_microservices.postman_collection.json
 README.md
 README.Docker.md
+README.Eureka.md
 
 .env
 

@@ -1,7 +1,6 @@
 services:
   eureka-server:
     build: ./eureka_server
-    container_name: eureka-server
     ports:
       - "8761:8761"
     healthcheck:
@@ -24,7 +23,6 @@ services:
 
   resource-service:
     build: ./resource_service
-    container_name: resource-service
     environment:
       EUREKA_URL: ${EUREKA_URL}
       SPRING_DATASOURCE_URL: ${RESOURCE_DB_URL}
@@ -56,7 +54,6 @@ services:
 
   resource-db:
     image: postgres:18-alpine
-    container_name: resource-db
     environment:
       POSTGRES_DB: ${RESOURCE_DB_NAME}
       POSTGRES_USER: ${RESOURCE_DB_USER}
@@ -72,8 +69,7 @@ services:
       retries: 5
 
   song-db:
-    image: postgres:18-alpine
-    container_name: song-db
+    image: postgres:18-alpines
     environment:
       POSTGRES_DB: ${SONG_DB_NAME}
       POSTGRES_USER: ${SONG_DB_USER}
